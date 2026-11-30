@@ -40,6 +40,8 @@ CREATE TABLE council (
     council_num     INT          PRIMARY KEY,
     council_name    VARCHAR(60)  NOT NULL
 ) ENGINE=InnoDB;
+-- NOTE: councils can only be added, updated, or deleted (assuming no dependencies)
+-- via DML script
 
 
 -- Volunteer information
