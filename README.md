@@ -2,7 +2,7 @@
 
 ## SCOUT ASSESSMENT SCHEDULER
 
-The Scout Assessment Scheduler is a command-line application backed by a MySQL database. Scouting America administrative volunteers use it to plan camp program assessments and staff them with volunteer assessors. It manages volunteers, camps, programs, assessments, and assignments, and it enforces the scheduling and staffing rules listed under [Note on Constraints, Business Logic, and Implementation](#note-on-constraints-business-logic-and-implementation), such as lead experience, team size, and date conflicts.
+The Scout Assessment Scheduler is a command-line application backed by a MySQL database. Scouting America administrative volunteers use it to plan camp program assessments and staff them with volunteer assessors. It manages volunteers, camps, programs, assessments, and assignments, and it enforces the scheduling and staffing rules such as lead experience, team size, and date conflicts.
 
 ---
 
