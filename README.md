@@ -2,21 +2,59 @@
 
 ## SCOUT ASSESSMENT SCHEDULER
 
+The Scout Assessment Scheduler is a command-line application backed by a MySQL database. Scouting America administrative volunteers use it to plan camp program assessments and staff them with volunteer assessors. It manages volunteers, camps, programs, assessments, and assignments, and it enforces the scheduling and staffing rules listed under [Note on Constraints, Business Logic, and Implementation](#note-on-constraints-business-logic-and-implementation), such as lead experience, team size, and date conflicts.
+
+---
+
+### Project Structure
+
+```text
+scouting_america_assessments/
+├── db/
+│   ├── SCOUT_ASSESSMENT_DDL.sql        # Creates the scout_assessment schema, views, triggers, procedures
+│   └── SCOUT_ASSESSMENT_SEED_UAT.sql   # Optional fictional test data (never run against production)
+├── user-interface/
+│   ├── main.py                         # Entry point: starts the CLI
+│   ├── config.py                       # Your local DB credentials (you create this; git-ignored)
+│   ├── db_connection.py                # Opens the MySQL connection using config.py
+│   ├── actions.py                      # Menu actions (add, update, delete, assign, etc.)
+│   ├── pages.py                        # Menu/page hierarchy
+│   ├── window.py                       # Window class for rendering menus and pagination
+│   ├── prompts.py                      # User input prompts and validation
+│   └── display_support.py              # Screen and output helpers
+├── relational_model.png
+├── requirements.txt
+└── README.md
+```
+
 ---
 
 ### Configuration
 
 > [!IMPORTANT]
-> Before running application **create a `config.py`** file inside the `user-interface` sub-directory.
+> Before running the application, **create a `config.py`** file inside the `user-interface` sub-directory. The application imports `DATABASE` from this file to connect to MySQL.
 
-Populate database connection details as follows:
+Populate it with your database connection details. Replace each value with your own; `port` must be an integer (MySQL's default is `3306`), and `database` should be `scout_assessment` unless you renamed the schema in the DDL script:
 
 ```python
-DATABASE = {'user': '[enter user]',
-            'password': '[enter pw]',
-            'host': '[enter host]',
-            'port': [enter port],
-            'database': '[enter db name]'}
+# user-interface/config.py
+DATABASE = {
+    'user': 'your_mysql_user',
+    'password': 'your_mysql_password',
+    'host': 'localhost',
+    'port': 3306,
+    'database': 'scout_assessment',
+}
+```
+
+> [!WARNING]
+> `config.py` holds credentials in plain text. It is listed in `.gitignore`, so **never commit it or rename it** to something that isn't ignored. Use a dedicated MySQL account with only the privileges the application needs rather than `root`.
+
+**Database setup:** run `db/SCOUT_ASSESSMENT_DDL.sql` to create the schema. If you want test data, run `db/SCOUT_ASSESSMENT_SEED_UAT.sql` afterward. For example:
+
+```bash
+mysql -u your_mysql_user -p < db/SCOUT_ASSESSMENT_DDL.sql
+mysql -u your_mysql_user -p < db/SCOUT_ASSESSMENT_SEED_UAT.sql   # optional
 ```
 
 | Requirement | Details |
@@ -25,9 +63,11 @@ DATABASE = {'user': '[enter user]',
 | **Python** | The program was developed using **Python 3.12.2**, but will run on Python versions >= 3.10. |
 | **Libraries** | All additional Python library requirements can be found in a **`requirements.txt`** file. |
 
-To **run** the CLI-program, navigate to the `user-interface` sub-directory then execute:
+To **run** the CLI program, install the dependencies from the project root, navigate to the `user-interface` sub-directory, then execute `main.py`:
 
 ```bash
+pip install -r requirements.txt
+cd user-interface
 python main.py
 ```
 
@@ -37,7 +77,7 @@ python main.py
 
 ![alt text](relational_model.png)
 
-#### Note on Constraints and Business Logic (implementation method in parentheses)
+#### Note on Constraints, Business Logic, and Implementation
 
 <details open>
 <summary><b>Volunteer Entity</b></summary>
@@ -46,6 +86,8 @@ python main.py
 |:-:|---|---|
 | 1 | experience_baseline field values (`'EXPERIENCED'`, `'NEW'`); allow volunteers to be added under assumption of having experience | DDL |
 | 2 | Prevent deactivation if assigned to pending assessment(s) | Python |
+| 3 | Volunteers should not be deleted once inserted, only marked as active_ind = 'False' | Python |
+
 
 </details>
 
@@ -69,21 +111,21 @@ python main.py
 </details>
 
 <details open>
-<summary><b>Assessment</b></summary>
+<summary><b>Assessment Entity</b></summary>
 
 | # | Constraint / Business Logic | Implementation |
 |:-:|---|---|
-| 1 | Unique on (camp_id, program_id, assessment_year); assessment_year is stored field derived from assessment_dt | DDL |
-| 2 | status field values (`'PLANNED'`, `'FILLED'`, `'COMPLETED'`) | |
+| 1 | Unique on (camp_id, program_id, assessment_year); assessment_year is a stored field derived from assessment_dt | DDL |
+| 2 | status field values (`'PLANNED'`, `'FILLED'`, `'COMPLETED'`) | DDL |
 | 3 | score cannot be populated until assessment status is `'COMPLETED'` | DDL / Python |
-| 4 | assessment_dt must be in the future (DDL); updating date has same constraint (Python) | DDL / Python |
+| 4 | assessment_dt must be in the future; updating the date has the same constraint | DDL / Python |
 | 5 | required_assessors value must be greater than 0 | DDL |
 | 6 | Completed assessments cannot be updated | Python |
-| 7 | Set status field to `'FILLED'` whenever number of assignments matches required_assessors; status reverts on reduction in assignments | DDL - Procedure/Trigger |
+| 7 | Set status field to `'FILLED'` whenever the number of assignments matches required_assessors; status reverts when assignments are reduced | DDL - Procedure/Trigger |
 | 8 | score value must be greater than or equal to 0 and cannot exceed program's target_score value | DDL - Trigger |
-| 9 | assessment_dt cannot be updated to a date which causes volunteer scheduling conflict | DDL - Trigger |
+| 9 | assessment_dt cannot be updated to a date that causes a volunteer scheduling conflict | DDL - Trigger |
 | 10 | Assessments in `'COMPLETED'` status cannot be deleted | Python |
-| 11 | Prohibit required_assessors from being updated to a value smaller than existing number of assignments | DDL - Trigger |
+| 11 | Prohibit required_assessors from being updated to a value smaller than the existing number of assignments | DDL - Trigger |
 | 12 | Prohibit update to `'COMPLETED'` status when no lead is assigned | DDL - Trigger |
 
 </details>
@@ -94,14 +136,15 @@ python main.py
 | # | Constraint / Business Logic | Implementation |
 |:-:|---|---|
 | 1 | role_code field values (`'LEAD'`, `'ASSESSOR'`, `'ALTERNATE'`) | DDL |
-| 2 | role_code cannot be `'LEAD'` unless experienced; experienced defined as volunteer having `'EXPERIENCED'` as experience_baseline or having been assigned to an assessment with `'COMPLETED'` status | DDL - Views, Trigger / Python |
+| 2 | role_code cannot be `'LEAD'` unless the volunteer is experienced; experienced is defined as a volunteer having `'EXPERIENCED'` as experience_baseline or having been assigned to an assessment with `'COMPLETED'` status | DDL - Views, Trigger / Python |
 | 3 | Number of assigned volunteers cannot exceed required_assessors for an assessment | DDL - Trigger |
 | 4 | Only one role_code can be assigned as `'LEAD'` per assessment | DDL |
 | 5 | A volunteer can only be assigned once to a single assessment | DDL |
 | 6 | Volunteer must be active to be assigned | DDL - Trigger / Python |
 | 7 | Not more than half of the required_assessors value can be inexperienced (complement of experienced definition above) | DDL - Views, Python |
 | 8 | A volunteer cannot be assigned as role_code `'LEAD'` if they led the last three consecutive assessments for a unique (camp, program) combination | DDL - Trigger |
-| 10 | No additional volunteers can be assigned if there are already the number of required assessors; Any assignment beyond required_assessors value must have role_code `'ALTERNATE'`; Can't assign volunteers with role_code `'ALTERNATE'` until required_assessors is met | DDL - Trigger / Python |
+| 9 | No additional volunteers can be assigned once the number of required assessors is reached; any assignment beyond the required_assessors value must have role_code `'ALTERNATE'`; volunteers with role_code `'ALTERNATE'` cannot be assigned until required_assessors is met | DDL - Trigger / Python |
+| 10 | When an assessor is dropped from a pending assessment, if alternates have been assigned, one is automatically promoted to role_code = `'ASSESSOR'` (note: experience, scheduling, etc. constraints still apply) | Python |
 
 </details>
 
@@ -116,14 +159,37 @@ python main.py
 
 ### Lessons Learned
 
-> [!NOTE]
-> TODO: needs refinement
+#### Technical Expertise Gained
 
-1. Strategizing optimal placements for user-defined constraints and logic
-2. Exposure to Procedures and Triggers to implement nuanced inter-table dependencies
-3. Learned strategies for establishing MySQL database connections with Python (in addition to executing DML commands)
-4. Realized the benefit of upfront diagramming and documentation of business requirements (something that seems simple can quickly become complex)
+Completing this project required practice with all core topics covered in this Database Management Systems course, including ER diagramming, Relational Model mapping, DB normalization, SQL (DDL, DML, and TCL), view creation, user-facing application development (with Python), and DB administration. In several instances, satisfying user requirements pushed us to expand our understanding of these topics beyond the material presented in lectures or the assigned texts. A substantial amount was learned about various methods for achieving nuanced inter-table dependencies or logical constraints. For example, we learned when and how to write triggers and procedures. Additionally, we self-instructed on the use of mysql.connector, the Python package we relied upon to develop the CLI application and to supplement some of the more sophisticated rules. 
 
-There were many possible design implementations for user-defined logic. Made trade-offs with respect to relaxing some logical constraints in the database, while enforcing through the user facing application.
+Technical expertise gained throughout the completion of this project also extended beyond the core themes of Database Management Systems. The CLI component required us to practice OOP constructs and other foundational programming concepts such as loops, conditionals, and function design. We implemented a stack data structure to control pagination. Also, we practiced defensive, layered error handling throughout. 
 
-Future use by Scouting America admin volunteers. Users will begin interacting with the CLI tool which should generate feedback regarding the user experience. This feedback can be documented for future teams to apply in subsequent updates. With feedback from the CLI, a web app can be more efficiently designed for optimal user experience. One possible area for added functionality is tracking more granular information about the assessments. Similarly, the application could be expanded to generate automated notices to volunteers regarding scheduling (changes) and outstanding needs. The insights could also be used to track and improve volunteer engagement.
+In summary, technical learning occurred at every step in the process. Even obstacles as unassuming as the requirement that we develop using the MySQL RDBMS pushed us to diversify our skillset beyond the scope of the classroom. As a result, we have each become more nimble and resilient in the technical adaptation required by most real-world scenarios. 
+
+#### Insights
+
+Our growth in working on this project was not limited to technical practice.
+
+The process of obtaining "business" or user-requirements taught us valuable lessons about coordination and the iterative nature of designing and implementing databases or connected applications. We practiced developing questions to elicit and refine requirements. Similarly, we observed first-hand how initial specs and development evolve follwing review and feedback. Some later-stage requirements, such as limiting the number of times a lead could consecutively serve for a particular camp-program, were challenging to implement and forced us to think within the constraints of what we had already developed. This was good real-world experience, as often specs are revised after users have tangible documentation or begin interacting with early releases. In this instance, it also taught us a valuable lesson about planning. Given the expectation that *something* will change, we found it prudent to expedite timelines, prioritizing incremental delivery and team review over a single big-bang release near the project's due date.
+
+Strategizing optimal placements for user-defined constraints and logic was also not an easy task. Perhaps it belongs in the "Technical Expertise Gained" section, but we found decision-making around this theme to be equally art and science. In most cases, there were many possible implementation approachs for advanced logic or workflows. As a result, we learned important realities about making trade-offs with respect to relaxing logical constraints in the database and enforcing them through the user-application, or vice versa.
+
+Ultimately, the greatest lesson learned was that something seemingly simple can quickly become complex. As requirement gathering progressed, requirements became more nuanced and demanding to implement. Also, the act of requirement gathering evoked many questions that progressively introduced an increasing number of considerations. Again, we found that approaching the process iteratively was one of the most effective remedies; however, we have also come to realize the massive, indispensable benefit of upfront diagramming and continuous, consistent, and organized documentation of requirements. At first, we did an informal job of documenting specific user requirements, particularly when they were not included in the first dialogue with our user. We settled for the ERD as a catch-all document. It was only as we began developing that it became clear that the level of organization was inadequate. Only once we devised a more exact approach to listing testing requirements and designating the specific mechanisms of implementation were we able to make meaningful progress with delivery.
+
+#### Future Work
+
+Moving forward, we envision this CLI application and database being leveraged annually by Scouting America administrative volunteers.
+
+After these users have spent some time interacting with the CLI tool, patterns in feedback regarding experience and desired features should begin to emerge. This feedback should be documented for interim updates and ultimately to inform conversion to a sustainable web-based application. 
+
+In anticipation of user feedback, we have identified some possible areas for enhanced functionality. These include the following:
+
+1. Develop a robust solution around DB security and access provisioning. We have not implemented a login authorization feature, nor have we established clear permissions using DCL and an "authorization matrix". If sensitive information were to be added, encryption should also be added.
+2. Track more granular information about assessments or other entities (e.g., time on-site, camp size, additional contact information or preferences)
+3. Generate automated messages/alerts to volunteers regarding schedule updates or unmet staffing needs.
+4. Expand tracking and reporting of volunteer activity with the objective of motivating volunteers through rewards and recognition.
+5. Introduce self-scheduling (multi-user access) capability via web-app and optimized concurrency protocols.
+6. Enhance concurrency through deliberate locking and optimized workflows. Currently, the application relies heavily upon InnoDB's default behavior, and each action applies shared or exclusive locks until commit is achieved. InnoDB is ACID compliant, but further optimization or trade-offs may be desirable, particularly if the application is to become multi-user friendly in the future.
+7. Further optimize performance by adding additional indexes after usage patterns are established.
+8. Add more quickviews that support common requests from users.

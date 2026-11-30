@@ -1,5 +1,5 @@
 /*******************************************************************************
-   scout_assessment Database - Version 1.4.0
+   scout_assessment Database - Version 1.1.0
 
    Script: SCOUT_ASSESSMENT_DDL.sql
    Description: Creates the relational database structure for scheduling
