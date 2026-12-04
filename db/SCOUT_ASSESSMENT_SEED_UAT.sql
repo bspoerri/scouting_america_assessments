@@ -153,21 +153,21 @@ INSERT INTO volunteer (
     volunteer_id, council_num, first_name, pref_name, last_name,
     email, phone, experience_baseline
 ) VALUES
-    (-101, -101, 'Alexander', 'Alex',   'Rivera',  'alex.rivera@example.com',   '(000) 555-0101', 'EXPERIENCED'),
-    (-102, -101, 'Morgan',    'Morgan', 'Lee',     'morgan.lee@example.com',    '(000) 555-0102', 'EXPERIENCED'),
-    (-103, -102, 'Taylor',    'Taylor', 'Chen',    'taylor.chen@example.com',   '(000) 555-0103', 'NEW'),
-    (-104, -102, 'Jordan',    'Jordan', 'Brooks',  'jordan.brooks@example.com', '(000) 555-0104', 'EXPERIENCED'),
-    (-105, -101, 'Casey',     'Casey',  'Morgan',  'casey.morgan@example.com',  '(000) 555-0105', 'EXPERIENCED'),
-    (-106, -102, 'Riley',     'Riley',  'Patel',   'riley.patel@example.com',   '(000) 555-0106', 'NEW'),
-    (-107, -101, 'Samuel',    'Sam',    'Ortiz',   'sam.ortiz@example.com',     '(000) 555-0107', 'NEW'),
-    (-108, -102, 'Jamie',     'Jamie',  'Kim',     'jamie.kim@example.com',     '(000) 555-0108', 'NEW'),
-    (-109, -103, 'Drew',      'Drew',   'Alvarez', 'drew.alvarez@example.com',  '(000) 555-0109', 'NEW'),
-    (-110, -103, 'Patricia',  'Pat',    'Nguyen',  'pat.nguyen@example.com',    '(000) 555-0110', 'EXPERIENCED'),
-    (-111, -101, 'Avery',     'Avery',  'Johnson', 'avery.johnson@example.com', '(000) 555-0111', 'EXPERIENCED'),
+    (-101, -101, 'Alexander', 'Alex',   'Rivera',  'alex.rivera@example.com',   '000-555-0101', 'EXPERIENCED'),
+    (-102, -101, 'Morgan',    'Morgan', 'Lee',     'morgan.lee@example.com',    '000-555-0102', 'EXPERIENCED'),
+    (-103, -102, 'Taylor',    'Taylor', 'Chen',    'taylor.chen@example.com',   '000-555-0103', 'NEW'),
+    (-104, -102, 'Jordan',    'Jordan', 'Brooks',  'jordan.brooks@example.com', '000-555-0104', 'EXPERIENCED'),
+    (-105, -101, 'Casey',     'Casey',  'Morgan',  'casey.morgan@example.com',  '000-555-0105', 'EXPERIENCED'),
+    (-106, -102, 'Riley',     'Riley',  'Patel',   'riley.patel@example.com',   '000-555-0106', 'NEW'),
+    (-107, -101, 'Samuel',    'Sam',    'Ortiz',   'sam.ortiz@example.com',     '000-555-0107', 'NEW'),
+    (-108, -102, 'Jamie',     'Jamie',  'Kim',     'jamie.kim@example.com',     '000-555-0108', 'NEW'),
+    (-109, -103, 'Drew',      'Drew',   'Alvarez', 'drew.alvarez@example.com',  '000-555-0109', 'NEW'),
+    (-110, -103, 'Patricia',  'Pat',    'Nguyen',  'pat.nguyen@example.com',    '000-555-0110', 'EXPERIENCED'),
+    (-111, -101, 'Avery',     'Avery',  'Johnson', 'avery.johnson@example.com', '000-555-0111', 'EXPERIENCED'),
     (-112, -103, 'Bartholomew-Maximilian Featherstonehaugh',
                  'Bartholomew-Maximilian Featherstonehaugh',
-                                        'Ashby',   'b.ashby@example.com',       '(000) 555-0112', 'NEW'),
-    (-113, -102, 'Quinn',     'Quinn',  'Foster',  'quinn.foster@example.com',  '(000) 555-0113', 'EXPERIENCED');
+                                        'Ashby',   'b.ashby@example.com',       '000-555-0112', 'NEW'),
+    (-113, -102, 'Quinn',     'Quinn',  'Foster',  'quinn.foster@example.com',  '000-555-0113', 'EXPERIENCED');
 
 /*******************************************************************************
   3. CAMP: demo directors, addresses, and ITO codes are not real
