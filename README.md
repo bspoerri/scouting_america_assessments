@@ -152,8 +152,7 @@ python main.py
 
 ### User Flow Chart
 
-> [!NOTE]
-> TODO
+![alt text](app_workflow_diagram.png)
 
 ---
 
